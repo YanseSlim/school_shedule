@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load timetable_extras %}
+{% block title %}Просмотр расписания{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Расписание занятий</h2>
+    <div>
+        <a href="{% url 'entity_create' 'scheduleentry' %}" class="btn btn-primary">Добавить урок вручную</a>
+        <a href="{% url 'run_solver' %}" class="btn btn-success">Составить автоматически</a>
+    </div>
+</div>
+
+{% if not classes or not days %}
+    <p class="text-muted">Нет данных. Добавьте классы и дни недели в редакторе знаний.</p>
+{% else %}
+    <div class="accordion" id="scheduleAccordion">
+    {% for class in classes %}
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button {% if not forloop.first %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#class{{ class.id }}">
+                    {{ class.name }}
+                </button>
+            </h2>
+            <div id="class{{ class.id }}" class="accordion-collapse collapse {% if forloop.first %}show{% endif %}" data-bs-parent="#scheduleAccordion">
+                <div class="accordion-body">
+                    <table class="table table-bordered table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width:60px">Урок</th>
+                                {% for day in days %}
+                                    <th>{{ day.name }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ln in lesson_numbers %}
+                            <tr>
+                                <td class="text-center fw-bold">{{ ln }}</td>
+                                {% for day in days %}
+                                    <td>
+                                        {% with day_data=schedule_matrix|get_item:class.id|get_item:day.id %}
+                                        {% if day_data %}
+                                            {% with entry=day_data|get_item:ln %}
+                                            {% if entry %}
+                                                <strong>{{ entry.subject.name }}</strong><br>
+                                                <small>{{ entry.teacher.full_name }}</small><br>
+                                                <small class="text-muted">{{ entry.classroom.number }}</small>
+                                                <div class="mt-1">
+                                                    <a href="{% url 'entity_update' 'scheduleentry' entry.id %}" class="btn btn-sm btn-outline-warning py-0 px-1">&#9998;</a>
+                                                    <a href="{% url 'entity_delete' 'scheduleentry' entry.id %}" class="btn btn-sm btn-outline-danger py-0 px-1">&#10007;</a>
+                                                </div>
+                                            {% else %}
+                                                <a href="{% url 'entity_create' 'scheduleentry' %}" class="btn btn-sm btn-outline-success py-0 px-1">+</a>
+                                            {% endif %}
+                                            {% endwith %}
+                                        {% else %}
+                                            <a href="{% url 'entity_create' 'scheduleentry' %}" class="btn btn-sm btn-outline-success py-0 px-1">+</a>
+                                        {% endif %}
+                                        {% endwith %}
+                                    </td>
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+    </div>
+{% endif %}
+{% endblock %}

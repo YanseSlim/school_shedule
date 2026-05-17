@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">Не удалось построить расписание</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-danger">
+                    <strong>{{ fail_reason }}</strong>
+                </div>
+
+                {% if diagnostics %}
+                <h5>Обнаруженные проблемы:</h5>
+                <ul class="list-group list-group-flush mb-3">
+                    {% for d in diagnostics %}
+                    <li class="list-group-item list-group-item-danger">{{ d }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+
+                <h5>Что можно сделать:</h5>
+                <ul>
+                    <li>Убедитесь, что на каждую дисциплину назначен хотя бы один преподаватель</li>
+                    <li>Проверьте, что у каждого преподавателя указаны рабочие дни</li>
+                    <li>Убедитесь, что у каждого класса указана основная аудитория</li>
+                    <li>Для специализированных дисциплин (физкультура, информатика и т.д.) проверьте наличие соответствующих аудиторий</li>
+                    <li>Суммарная недельная нагрузка всех классов не должна превышать количество доступных слотов (дни × уроки)</li>
+                </ul>
+
+                <a href="{% url 'dashboard' %}" class="btn btn-primary">Вернуться на главную</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

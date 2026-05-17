@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Главная — Школьное расписание{% endblock %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col"><h2>Панель управления</h2></div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-bg-primary">
+            <div class="card-body">
+                <h5 class="card-title">{{ stats.classes }}</h5>
+                <p class="card-text">Классов</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-bg-success">
+            <div class="card-body">
+                <h5 class="card-title">{{ stats.teachers }}</h5>
+                <p class="card-text">Преподавателей</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-bg-warning">
+            <div class="card-body">
+                <h5 class="card-title">{{ stats.subjects }}</h5>
+                <p class="card-text">Дисциплин</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-bg-info">
+            <div class="card-body">
+                <h5 class="card-title">{{ stats.schedule_entries }}</h5>
+                <p class="card-text">Записей в расписании</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-3">
+    <div class="col">
+        <a href="{% url 'run_solver' %}" class="btn btn-lg btn-success">Составить расписание</a>
+        <a href="{% url 'schedule_view' %}" class="btn btn-lg btn-outline-primary">Просмотр расписания</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header"><h5 class="mb-0">Последние записи расписания</h5></div>
+    <div class="card-body">
+        {% if schedule %}
+        <table class="table table-striped">
+            <thead><tr><th>День</th><th>Урок</th><th>Класс</th><th>Дисциплина</th><th>Преподаватель</th><th>Аудитория</th></tr></thead>
+            <tbody>
+                {% for e in schedule %}
+                <tr>
+                    <td>{{ e.day }}</td>
+                    <td>{{ e.lesson_number }}</td>
+                    <td>{{ e.student_class }}</td>
+                    <td>{{ e.subject }}</td>
+                    <td>{{ e.teacher }}</td>
+                    <td>{{ e.classroom }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted">Расписание ещё не составлено. Нажмите «Составить расписание».</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
