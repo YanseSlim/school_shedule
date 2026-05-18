@@ -3,7 +3,13 @@ import os
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-dev-key-change-in-production')
+try:
+    SECRET_KEY = os.environ['DJANGO_SECRET_KEY']
+except KeyError:
+    raise RuntimeError(
+        'DJANGO_SECRET_KEY не задан. Задайте переменную окружения DJANGO_SECRET_KEY.\n'
+        'Для разработки: set DJANGO_SECRET_KEY=django-insecure-dev-ключ-123'
+    )
 
 DEBUG = os.environ.get('DJANGO_DEBUG', 'True') == 'True'
 
@@ -82,9 +88,40 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'timetable' / 'static']
+STATIC_ROOT = BASE_DIR / 'static'
+
+SECURE_SSL_REDIRECT = os.environ.get('DJANGO_SECURE_SSL', 'False') == 'True'
+SESSION_COOKIE_SECURE = os.environ.get('DJANGO_SECURE_SSL', 'False') == 'True'
+CSRF_COOKIE_SECURE = os.environ.get('DJANGO_SECURE_SSL', 'False') == 'True'
+SECURE_HSTS_SECONDS = int(os.environ.get('DJANGO_HSTS_SECONDS', '0'))
+SECURE_HSTS_INCLUDE_SUBDOMAINS = SECURE_HSTS_SECONDS > 0
+SECURE_HSTS_PRELOAD = SECURE_HSTS_SECONDS > 0
 
 LOGIN_URL = '/login/'
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/login/'
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'verbose': {
+            'format': '[{asctime}] {levelname} {name}: {message}',
+            'style': '{',
+        },
+    },
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+            'formatter': 'verbose',
+        },
+    },
+    'loggers': {
+        'timetable.solver': {
+            'handlers': ['console'],
+            'level': 'DEBUG',
+        },
+    },
+}
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

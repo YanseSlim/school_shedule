@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Подтверждение запуска решателя</h2>
+    <div class="alert alert-warning">
+        <strong>Внимание!</strong>
+        Существующее расписание будет полностью удалено и построено заново.
+        {% if existing_count %}
+            <br>Сейчас в базе <strong>{{ existing_count }}</strong> записей расписания.
+        {% endif %}
+    </div>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Да, запустить решатель</button>
+        <a href="{% url 'dashboard' %}" class="btn btn-secondary">Отмена</a>
+    </form>
+</div>
+{% endblock %}

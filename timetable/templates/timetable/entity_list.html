@@ -9,21 +9,21 @@
 
 <div class="card">
     <div class="card-body">
-        {% if objects %}
+        {% if page_obj %}
         <div class="table-responsive">
             <table class="table table-striped table-hover">
                 <thead>
                     <tr>
-                        {% for field_name, field_verbose in objects|get_fields_info %}
+                        {% for field_name, field_verbose in page_obj|get_fields_info %}
                             <th>{{ field_verbose }}</th>
                         {% endfor %}
                         <th>Действия</th>
                     </tr>
                 </thead>
                 <tbody>
-                    {% for obj in objects %}
+                    {% for obj in page_obj %}
                     <tr>
-                        {% for field_name, field_verbose in objects|get_fields_info %}
+                        {% for field_name, field_verbose in page_obj|get_fields_info %}
                             <td>{{ obj|get_field_value:field_name }}</td>
                         {% endfor %}
                         <td>
@@ -35,6 +35,29 @@
                 </tbody>
             </table>
         </div>
+
+        {% if page_obj.paginator.num_pages > 1 %}
+        <nav>
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Назад</a>
+                </li>
+                {% endif %}
+                {% for num in page_obj.paginator.page_range %}
+                <li class="page-item {% if num == page_obj.number %}active{% endif %}">
+                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                </li>
+                {% endfor %}
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Вперёд</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+
         {% else %}
         <p class="text-muted">Нет записей.</p>
         {% endif %}

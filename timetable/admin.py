@@ -26,6 +26,9 @@ class TeacherAdmin(admin.ModelAdmin):
     list_display = ['full_name', 'subjects_list', 'working_days_list']
     filter_horizontal = ['subjects', 'working_days']
 
+    def get_queryset(self, request):
+        return super().get_queryset(request).prefetch_related('subjects', 'working_days')
+
     def subjects_list(self, obj):
         return ', '.join(s.name for s in obj.subjects.all())
     subjects_list.short_description = 'Дисциплины'

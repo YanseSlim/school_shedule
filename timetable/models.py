@@ -72,6 +72,10 @@ class Teacher(models.Model):
 
 class StudentClass(models.Model):
     name = models.CharField('Название класса', max_length=50, unique=True)
+    max_lessons_per_day = models.PositiveIntegerField(
+        'Максимум уроков в день', default=8,
+        help_text='Максимальное количество уроков для этого класса в один день'
+    )
     main_classroom = models.ForeignKey(
         Classroom, on_delete=models.SET_NULL, null=True, blank=True,
         verbose_name='Основная аудитория',

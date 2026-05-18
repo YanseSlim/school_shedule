@@ -44,7 +44,11 @@ class StudentClassForm(forms.ModelForm):
     class Meta:
         model = StudentClass
         fields = '__all__'
-        labels = {'name': 'Название', 'main_classroom': 'Основная аудитория'}
+        labels = {
+            'name': 'Название',
+            'max_lessons_per_day': 'Максимум уроков в день',
+            'main_classroom': 'Основная аудитория',
+        }
 
 
 class SubjectLoadForm(forms.ModelForm):

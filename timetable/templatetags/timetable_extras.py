@@ -1,5 +1,6 @@
 from django import template
 from django.db import models
+from django.core.paginator import Page
 
 register = template.Library()
 
@@ -8,10 +9,16 @@ SKIP_FIELDS = {'id', 'classroom_ptr', 'studentclass_ptr'}
 
 
 @register.filter
-def get_fields_info(queryset):
-    if not queryset:
+def get_fields_info(obj):
+    if isinstance(obj, Page):
+        object_list = obj.paginator.object_list
+        if hasattr(object_list, 'model'):
+            obj = object_list
+        else:
+            return []
+    if not obj:
         return []
-    model = queryset.model
+    model = obj.model
     result = []
     for field in model._meta.get_fields():
         if field.name in SKIP_FIELDS:
